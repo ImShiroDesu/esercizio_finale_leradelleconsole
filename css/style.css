@@ -1,0 +1,1036 @@
+/* =========================================================
+   L'ERA DELLE CONSOLE - foglio di stile unico per tutto il sito
+
+   INDICE
+   1. Variabili: colori, misure e distanze
+   2. Basi
+   3. Tipografia
+   4. Tasti (zoom + anello che si disegna)
+   5. Header
+   6. Footer
+   7. Home: hero e slider delle console
+   8. Approfondimenti: banner in parallasse e card
+   9. Pagina "Le console"
+   10. Scheda della singola console
+   11. Pagine di testo (origini, attuali, controller, cartucce)
+   12. Pagina "Il progetto"
+   13. Tablet e telefono
+   ========================================================= */
+
+
+/* =========================================================
+   1. VARIABILI
+   Cambiando un valore qui cambia in tutto il sito
+   ========================================================= */
+:root {
+  /* colori */
+  --melanzana: #3e2546; /* header, titoli, riquadri scuri */
+  --prugna: #8a2160;    /* tasti e testi evidenziati */
+  --ghiaccio: #f0eff4;  /* sfondo e testi su fondo scuro */
+  --nero: #111111;      /* testi */
+
+  /* misure */
+  --larghezza: 70rem;   /* larghezza del contenuto */
+  --margine: max(1.25rem, calc((100% - var(--larghezza)) / 2)); /* margine laterale: tiene tutto allineato */
+  --raggio: 2.25rem;    /* angoli arrotondati di immagini e banner */
+  --durata: 0.3s;       /* velocità delle animazioni */
+
+  /* distanze: sono le stesse in tutto il sito */
+  --spazio-blocco: 6rem;    /* tra un blocco e l'altro */
+  --spazio-titolo: 3rem;    /* tra un titolo di sezione e il suo contenuto */
+  --spazio-colonne: 7.5rem; /* tra due colonne */
+  --spazio-testo: 1rem;     /* tra un titolo di paragrafo e il suo testo */
+}
+
+
+/* =========================================================
+   2. BASI
+   ========================================================= */
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth; /* fa salire e scendere la pagina in modo morbido (tasto "sali su") */
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  font-size: 1.25rem;
+  color: var(--nero);
+  background: var(--ghiaccio);
+  overflow-x: clip; /* niente scorrimento orizzontale */
+}
+
+main {
+  flex: 1;
+  padding-bottom: var(--spazio-blocco);
+}
+
+h1, h2, h3, p, ul {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+/* Ogni blocco di contenuto: margini laterali e distanze verticali uguali ovunque */
+.sezione {
+  padding-top: var(--spazio-blocco);
+  padding-inline: var(--margine);
+}
+
+.sezione > * + * {
+  margin-top: var(--spazio-blocco);
+}
+
+.sezione > :is(h1, h2, .intestazione) + * {
+  margin-top: var(--spazio-titolo);
+}
+
+
+/* =========================================================
+   3. TIPOGRAFIA
+   ========================================================= */
+.titolo-principale { /* 48 bold */
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--melanzana);
+}
+
+.titolo-secondario { /* 32 bold */
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--melanzana);
+}
+
+.titolo-paragrafo { /* 22 bold */
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--melanzana);
+}
+
+.testo { /* 20 regular, spaziatura 5 */
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: 0.05em;
+}
+
+.titolo-paragrafo + .testo {
+  margin-top: var(--spazio-testo);
+}
+
+.testo-intro {
+  max-width: 56rem;
+}
+
+
+/* =========================================================
+   4. TASTI
+   Al passaggio del mouse: leggero ingrandimento + anello che si disegna in senso orario
+   (vale per .bottone, voci del menu e "sali su")
+   ========================================================= */
+@property --ang { /* permette di animare l'angolo dell'anello */
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.bottone,
+.menu a,
+.sali-su {
+  position: relative;
+  transition: transform var(--durata) ease, background-color var(--durata) ease;
+}
+
+.bottone:hover,
+.bottone:focus-visible,
+.menu a:hover,
+.menu a:focus-visible,
+.sali-su:hover,
+.sali-su:focus-visible {
+  transform: scale(1.06);
+  outline: none;
+}
+
+/* L'anello: un cerchio a gradiente ritagliato a cornice */
+.bottone::before,
+.menu a::before,
+.sali-su::before,
+.griglia-console .card::before {
+  content: "";
+  position: absolute;
+  inset: -0.45rem;
+  padding: 0.2rem;
+  border-radius: 999px;
+  pointer-events: none;
+  background: conic-gradient(var(--anello) 0 var(--ang), transparent var(--ang) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: --ang 0.7s ease;
+}
+
+.bottone:hover::before,
+.bottone:focus-visible::before,
+.menu a:hover::before,
+.menu a:focus-visible::before,
+.sali-su:hover::before,
+.sali-su:focus-visible::before,
+.griglia-console .card:has(img:hover)::before {
+  --ang: 360deg;
+}
+
+/* Aspetto e colore dell'anello dei vari tasti */
+.bottone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.9rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--ghiaccio);
+  background: var(--prugna);
+  border-radius: 999px;
+  --anello: var(--prugna);
+}
+
+.bottone-bianco { /* tasto chiaro sopra le foto dei banner */
+  min-width: 16rem;
+  color: var(--nero);
+  background: var(--ghiaccio);
+  --anello: var(--ghiaccio);
+}
+
+.bottone-link { /* "Confronta tutte >" */
+  margin-right: -0.9rem; /* il testo resta allineato al margine destro */
+  padding: 0.4rem 0.9rem;
+  font-size: 1.125rem;
+  color: var(--melanzana);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  background: none;
+  --anello: var(--melanzana);
+}
+
+.menu a,
+.sali-su {
+  --anello: var(--ghiaccio);
+}
+
+
+/* =========================================================
+   5. HEADER
+   Resta sempre in alto mentre si scorre la pagina
+   ========================================================= */
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  height: 6.25rem;
+  padding-inline: var(--margine);
+  background: var(--melanzana);
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ghiaccio);
+}
+
+.menu {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;           /* distanza tra le voci */
+  margin-right: -0.9rem;  /* l'ultima voce resta allineata al margine destro */
+}
+
+.menu a {
+  padding: 0.3rem 0.9rem;
+  font-size: 1.125rem;
+  line-height: 1.1;
+  text-decoration: none;
+  color: var(--ghiaccio);
+  border-radius: 999px;
+}
+
+.menu a.attivo { /* la pagina in cui ci si trova */
+  color: var(--melanzana);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: var(--ghiaccio);
+}
+
+
+/* =========================================================
+   6. FOOTER
+   Testi a sinistra, collegamenti a destra, foto sfocata con filtro scuro
+   ========================================================= */
+.footer {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 19rem;
+  padding: 4rem var(--margine);
+  overflow: hidden;
+  color: var(--ghiaccio);
+  background: #1b1120;
+}
+
+.footer-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 85%;
+  filter: blur(5px);
+  transform: scale(1.05);
+}
+
+.footer::after { /* filtro scuro sopra la foto */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.8)),
+    rgba(62, 37, 70, 0.4);
+}
+
+.footer-info,
+.footer-nav {
+  position: relative;
+  z-index: 2;
+}
+
+.footer a {
+  text-decoration: none;
+  color: var(--ghiaccio);
+}
+
+.footer-info p {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.footer-info p + p {
+  margin-top: 1.25rem;
+}
+
+.footer-info .footer-logo {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.footer-nav {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+}
+
+.footer-nav ul {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+}
+
+.footer-nav li a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.sali-su {
+  padding: 0.3rem 1rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--melanzana);
+  background: var(--ghiaccio);
+  border-radius: 999px;
+}
+
+.footer .sali-su {
+  color: var(--melanzana);
+}
+
+
+/* =========================================================
+   7. HOME: HERO E SLIDER DELLE CONSOLE
+   ========================================================= */
+
+/* Hero con effetto parallasse: la foto resta ferma (fixed) e la pagina le scorre sopra.
+   Il clip-path taglia la foto ai bordi del riquadro. Vale anche per i banner (sezione 8). */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: clamp(24rem, 50vw, 45rem);
+  clip-path: inset(0);
+  background: var(--melanzana);
+}
+
+.hero-bg,
+.banner-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(4px);
+  transform: scale(1.05);
+}
+
+.hero::after,
+.banner::after { /* filtro viola scuro + sfumatura nera verso il basso */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.85) 100%),
+    rgba(62, 37, 70, 0.55);
+}
+
+.hero-testo {
+  position: relative;
+  z-index: 2;
+  padding: 0 var(--margine) 4.5rem;
+  color: var(--ghiaccio);
+}
+
+.hero-testo .titolo-principale,
+.banner-testo .titolo-secondario {
+  color: var(--ghiaccio);
+}
+
+.hero-testo .titolo-principale {
+  text-transform: uppercase;
+}
+
+.hero-testo .testo {
+  max-width: 45rem;
+  margin-top: 0.5rem;
+}
+
+/* Titolo "LE CONSOLE" e "Confronta tutte >" sulla stessa riga */
+.intestazione {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+/* Lo slider: la console al centro si ingrandisce e si colora, le altre restano
+   piccole e desaturate. L'animazione segue lo scorrimento. */
+.slider {
+  --tile: 10rem;   /* lato di una console */
+  --gap: 4rem;     /* spazio tra le console */
+  --scala: 1.6;    /* di quanto si ingrandisce quella al centro */
+  --extra: calc(var(--tile) * (var(--scala) - 1) / 2);
+  display: flex;
+  gap: var(--gap);
+  width: 100%;
+  min-width: 0;
+  padding: calc(var(--extra) + 0.5rem) calc(50% - var(--tile) / 2) calc(var(--extra) + 8rem);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory; /* ogni console si ferma al centro */
+  scrollbar-width: none;
+}
+
+.slider::-webkit-scrollbar {
+  display: none;
+}
+
+.slider .card {
+  position: relative;
+  flex: 0 0 var(--tile);
+  height: var(--tile);
+  scroll-snap-align: center;
+}
+
+.slider .card img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  padding: 1.1rem;
+  object-fit: contain;
+  background: var(--melanzana);
+  border-radius: 1.5rem;
+  transition: transform var(--durata) ease;
+}
+
+.slider .card img:hover {
+  transform: scale(1.04);
+}
+
+/* Nome e tasto: si vedono solo sulla console al centro */
+.slider .card h3,
+.slider .card .bottone {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.slider .card h3 {
+  top: calc(var(--tile) + var(--extra) + 1rem);
+  font-size: 2rem;
+}
+
+.slider .card .bottone {
+  top: calc(var(--tile) + var(--extra) + 4.2rem);
+}
+
+/* Animazione guidata dallo scroll e puntini */
+@supports (animation-timeline: view()) {
+  .slider .card {
+    view-timeline: --focus inline;
+    view-timeline-inset: calc(50% - (2 * (var(--tile) + var(--gap)) - var(--tile) / 2));
+  }
+
+  .slider .card img {
+    animation: console-centro linear both;
+    animation-timeline: --focus;
+  }
+
+  .slider .card h3,
+  .slider .card .bottone {
+    animation: testo-centro linear both;
+    animation-timeline: --focus;
+  }
+
+  /* I puntini: uno per console, centrati; quello selezionato diventa una barretta
+     e il click porta lo slider su quella console */
+  .slider {
+    scroll-marker-group: after;
+  }
+
+  .slider::scroll-marker-group {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .slider .card::scroll-marker {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--melanzana);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: width 0.45s ease;
+  }
+
+  .slider .card::scroll-marker:target-current {
+    width: 2.4rem;
+  }
+}
+
+/* Se l'animazione non è supportata (Firefox, Safari): card semplici con nome e tasto sotto */
+@supports not (animation-timeline: view()) {
+  .slider {
+    padding-block: 1rem;
+  }
+
+  .slider .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    height: auto;
+    text-align: center;
+  }
+
+  .slider .card img {
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .slider .card h3,
+  .slider .card .bottone {
+    position: static;
+    translate: none;
+  }
+
+  .slider .card h3 {
+    font-size: 1rem;
+  }
+}
+
+@keyframes console-centro { /* grande e a colori al centro, piccola e grigia ai lati */
+  0%, 25%, 75%, 100% {
+    scale: 1;
+    filter: grayscale(0.7);
+  }
+  50% {
+    scale: var(--scala);
+    filter: none;
+  }
+}
+
+@keyframes testo-centro { /* nome e tasto visibili solo al centro */
+  0%, 42%, 58%, 100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  50% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+
+/* =========================================================
+   8. APPROFONDIMENTI (home e schede console)
+   Titolo, banner in parallasse, due card, secondo banner
+   ========================================================= */
+.banner {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 32.5rem;
+  padding: 0 3rem 1.6rem;
+  clip-path: inset(0 round var(--raggio)); /* parallasse + angoli arrotondati */
+  background: var(--melanzana);
+}
+
+.banner-destra {
+  justify-content: flex-end;
+}
+
+.banner-testo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spazio-testo);
+  max-width: 37rem;
+  color: var(--ghiaccio);
+}
+
+.banner-destra .banner-testo {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.banner-sinistra .banner-testo {
+  align-items: flex-start;
+}
+
+.layout { /* le due card "Le origini" e "Le console attuali" */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--spazio-colonne);
+}
+
+.element {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spazio-testo);
+}
+
+.element h3 {
+  align-self: flex-start;
+}
+
+.element img {
+  width: 100%;
+  aspect-ratio: 25 / 21;
+  object-fit: cover;
+  border-radius: var(--raggio);
+  transition: transform var(--durata) ease;
+}
+
+.element img:hover { /* zoom senza anello */
+  transform: scale(1.05);
+}
+
+
+/* =========================================================
+   9. PAGINA "LE CONSOLE"
+   Griglia di 4 colonne; sulle immagini l'anello si disegna al passaggio del mouse
+   ========================================================= */
+.griglia-console {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: var(--spazio-blocco);
+}
+
+.griglia-console .card {
+  position: relative;
+  display: grid;
+  grid-template-rows: 11rem auto auto;
+  justify-items: center;
+  gap: var(--spazio-testo);
+  text-align: center;
+}
+
+.griglia-console .card img {
+  align-self: center;
+  width: 100%;
+  height: 8rem;
+  object-fit: contain;
+  transition: transform var(--durata) ease;
+}
+
+.griglia-console .card img:hover {
+  transform: scale(1.08);
+}
+
+.griglia-console .card h3 {
+  margin-top: 1.25rem;
+}
+
+.griglia-console .card::before { /* l'anello copre l'area dell'immagine */
+  inset: 0 0 auto;
+  height: 11rem;
+  padding: 0.25rem;
+  border-radius: var(--raggio);
+  --anello: var(--melanzana);
+}
+
+
+/* =========================================================
+   10. SCHEDA DELLA SINGOLA CONSOLE
+   Titolo, testi + foto, barra dei dati
+   ========================================================= */
+.section-title {
+  padding: var(--spazio-blocco) var(--margine) 0;
+}
+
+.console {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  padding: var(--spazio-titolo) var(--margine) var(--spazio-blocco);
+}
+
+.testo-console .testo {
+  color: var(--melanzana);
+}
+
+.testo-console .testo + .titolo-paragrafo {
+  margin-top: var(--spazio-titolo);
+}
+
+.img-console {
+  justify-self: center;
+  width: 100%;
+  max-width: 30rem;
+}
+
+.info { /* barra viola con anno, produttore, tipologia, supporto */
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  column-gap: 4.2rem;
+  justify-content: center;
+  padding: 2.2rem var(--margine);
+  color: var(--ghiaccio);
+  background: var(--melanzana);
+}
+
+.info .titolo-paragrafo,
+.info .titolo-secondario {
+  color: var(--ghiaccio);
+  white-space: nowrap;
+}
+
+.info .titolo-paragrafo {
+  width: 12.5rem;
+}
+
+.info .titolo-paragrafo::after { /* la linea sotto l'etichetta */
+  content: "";
+  display: block;
+  height: 0.3rem;
+  margin-top: 0.35rem;
+  background: var(--ghiaccio);
+  border-radius: 999px;
+}
+
+.info .titolo-secondario {
+  margin-top: 0.55rem;
+}
+
+
+/* =========================================================
+   11. PAGINE DI TESTO
+   Origini e console attuali: foto a sinistra, testo a destra
+   Controller e cartucce: titolo, poi testo a sinistra e foto larga a destra
+   ========================================================= */
+.riga { /* foto a sinistra, testo a destra */
+  display: grid;
+  grid-template-columns: 22rem 1fr;
+  column-gap: 14rem;
+  align-items: center;
+}
+
+.riga .riga-img {
+  aspect-ratio: 352 / 407;
+}
+
+.riga-tema { /* titolo sopra, testo a sinistra, foto larga a destra */
+  display: grid;
+  grid-template-columns: 29rem 1fr;
+  grid-template-areas:
+    "titolo ."
+    "testo  immagine";
+  column-gap: 5rem;
+  row-gap: var(--spazio-testo);
+}
+
+.riga-tema .titolo-paragrafo {
+  grid-area: titolo;
+}
+
+.riga-tema .testo {
+  grid-area: testo;
+}
+
+.riga-tema .riga-img {
+  grid-area: immagine;
+  align-self: start;
+  aspect-ratio: 576 / 310;
+}
+
+.riga-tema .titolo-paragrafo + .testo {
+  margin-top: 0;
+}
+
+.riga-img {
+  width: 100%;
+  object-fit: cover;
+  border-radius: var(--raggio);
+}
+
+
+/* =========================================================
+   12. PAGINA "IL PROGETTO"
+   ========================================================= */
+.colonne { /* "Il criterio" e "La struttura" affiancati */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--spazio-colonne);
+}
+
+.blocco h2 { /* icona + titolo */
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.blocco .testo {
+  font-size: 1rem;
+}
+
+.blocco-contatti .testo {
+  color: var(--melanzana);
+}
+
+.blocco ul {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+
+.ev { /* testo evidenziato in magenta */
+  color: var(--prugna);
+  text-decoration: none;
+}
+
+.icona { /* le icone sono disegnate con una maschera: cambiano colore con "background" */
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  background: var(--nero);
+  -webkit-mask: var(--icona) center / contain no-repeat;
+  mask: var(--icona) center / contain no-repeat;
+}
+
+.icona-criterio {
+  --icona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'/%3E%3C/svg%3E");
+}
+
+.icona-struttura {
+  --icona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M7 9h10M7 12h10M7 15h10'/%3E%3C/svg%3E");
+}
+
+.icona-ricerca {
+  --icona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+
+.icona-contatti {
+  --icona: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Ccircle cx='12' cy='10' r='4'/%3E%3Cpath d='M18 20a6 6 0 0 0-12 0'/%3E%3C/svg%3E");
+}
+
+
+/* =========================================================
+   13. TABLET E TELEFONO
+   ========================================================= */
+
+/* Tablet: fino a 1024px */
+@media (max-width: 64em) {
+  :root {
+    --spazio-colonne: 3rem;
+  }
+
+  .griglia-console {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .riga,
+  .riga-tema {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2rem;
+  }
+
+  .console {
+    grid-template-columns: 1fr;
+  }
+
+  .info {
+    grid-template-columns: repeat(2, auto);
+    row-gap: 1.5rem;
+  }
+}
+
+/* Telefono: fino a 640px, tutto su una colonna e distanze ridotte */
+@media (max-width: 40em) {
+  :root {
+    --spazio-blocco: 4rem;
+    --spazio-titolo: 2rem;
+  }
+
+  .titolo-principale {
+    font-size: 2.25rem;
+  }
+
+  .titolo-secondario {
+    font-size: 1.5rem;
+  }
+
+  .testo,
+  .bottone {
+    font-size: 1.0625rem;
+  }
+
+  .navbar {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0.5rem;
+    height: auto;
+    padding-block: 1rem;
+  }
+
+  .menu {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0 0 0 -0.9rem;
+  }
+
+  .menu a {
+    font-size: 1rem;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: 3rem;
+  }
+
+  .footer-nav {
+    gap: 1.25rem;
+  }
+
+  .slider {
+    --tile: 6rem;
+    --gap: 3rem;
+  }
+
+  .slider .card h3 {
+    font-size: 1.375rem;
+  }
+
+  .banner {
+    height: 28rem;
+    padding: 0 1.5rem 1.2rem;
+  }
+
+  .bottone-bianco {
+    min-width: 12rem;
+  }
+
+  .layout,
+  .griglia-console,
+  .colonne,
+  .riga {
+    grid-template-columns: 1fr;
+  }
+
+  .layout,
+  .colonne {
+    row-gap: var(--spazio-blocco);
+  }
+
+  .riga {
+    row-gap: var(--spazio-testo);
+  }
+
+  .riga-tema {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "titolo"
+      "testo"
+      "immagine";
+  }
+
+  .info {
+    column-gap: 1.5rem;
+  }
+
+  .info .titolo-paragrafo {
+    width: 100%;
+  }
+
+  .info .titolo-secondario {
+    font-size: 1.25rem;
+  }
+}
+
